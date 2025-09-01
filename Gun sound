@@ -1,0 +1,74 @@
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local RunService = game:GetService("RunService")
+
+-- GUI Setup
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "GunSoundGUI"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 200, 0, 300)
+frame.Position = UDim2.new(0, 50, 0, 50)
+frame.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+frame.Parent = screenGui
+
+-- Sound options
+local sounds = {
+    Meow = "rbxassetid://7148585764",
+    Laser = "rbxassetid://8561500387",
+    Pew = "rbxassetid://2216910282",
+    BoomHeadshot = "rbxassetid://7551341361",
+    Bruh = "rbxassetid://6349641063",
+    Fart = "rbxassetid://8551016315"
+}
+
+local selectedSoundId = nil
+
+-- Create buttons for each sound
+local yPos = 10
+for name, id in pairs(sounds) do
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(0, 180, 0, 40)
+    btn.Position = UDim2.new(0, 10, 0, yPos)
+    btn.Text = name
+    btn.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.Parent = frame
+
+    btn.MouseButton1Click:Connect(function()
+        selectedSoundId = id
+    end)
+
+    yPos = yPos + 50
+end
+
+-- Function to update gunshot
+local function updateGunshotSound(handle)
+    if not handle or not selectedSoundId then return end
+    local gunshot = handle:FindFirstChild("Gunshot")
+    if gunshot and gunshot.SoundId ~= selectedSoundId then
+        gunshot:Stop()
+        gunshot.SoundId = selectedSoundId
+        gunshot:Play()
+    end
+end
+
+-- Check gun handle
+local function checkGun()
+    local char = LocalPlayer.Character
+    if not char then return end
+    local gun = char:FindFirstChild("Gun")
+    if not gun then return end
+    local handle = gun:FindFirstChild("Handle")
+    if handle then
+        updateGunshotSound(handle)
+    end
+end
+
+-- Run every heartbeat
+RunService.Heartbeat:Connect(checkGun)
+LocalPlayer.CharacterAdded:Connect(function()
+    task.defer(checkGun)
+end)
